@@ -50,6 +50,7 @@ def generate_dataset():
        [
          {
            "task": "Description of task",
+           "format": "json" or "python", or "regex"
          },
          ...additional
        ]

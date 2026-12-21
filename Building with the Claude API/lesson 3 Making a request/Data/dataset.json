@@ -1,11 +1,14 @@
 [
   {
-    "task": "Write a Python function that extracts the AWS region from an S3 bucket URL in the format 's3://bucket-name.region.amazonaws.com'. The function should return the region name."
+    "task": "Create a JSON object representing an AWS S3 bucket policy that allows public read access to all objects",
+    "format": "json"
   },
   {
-    "task": "Create a JSON object that represents an AWS IAM policy allowing read-only access to a specific S3 bucket named 'my-data-bucket'."
+    "task": "Write a Python function that takes an AWS S3 object key and returns the file extension using string manipulation",
+    "format": "python"
   },
   {
-    "task": "Write a regex pattern that validates an AWS EC2 instance ID format (starts with 'i-' followed by 17 hexadecimal characters)."
+    "task": "Create a regex pattern that matches valid AWS IAM role ARNs (format: arn:aws:iam::account-id:role/role-name)",
+    "format": "regex"
   }
 ]
