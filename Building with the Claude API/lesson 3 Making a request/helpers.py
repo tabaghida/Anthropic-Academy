@@ -1,3 +1,5 @@
+import json
+
 from config import client, model
 def add_user_message(messages, text):
     user_message = {"role": "user", "content": text}
@@ -7,7 +9,7 @@ def add_assistant_message(messages, text):
     assistant_message = {"role": "assistant", "content": text}
     messages.append(assistant_message)
 
-def chat(messages, system=None):
+def chat(messages, system=None, stop_sequences=None):
     pararms = {
         "model": model,
         "max_tokens": 1000,
@@ -15,6 +17,8 @@ def chat(messages, system=None):
     }
     if system:
         pararms["system"] = system
+    if stop_sequences:
+        pararms["stop_sequences"] = stop_sequences
     message = client.messages.create(**pararms)
     return message.content[0].text
 
@@ -36,3 +40,32 @@ def  stream_chat(messages, system=None):
                 char_count = 0
         print()
         print("done!")
+
+def generate_dataset():
+    prompt = """
+       Generate an evaluation dataset for a prompt evaluation. The dataset will be used to evaluate prompts that generate Python, JSON, or Regex specifically for AWS-related tasks. Generate an array of JSON objects, each representing task that requires Python, JSON, or a Regex to complete.
+
+       Example output:
+       ```json
+       [
+         {
+           "task": "Description of task",
+         },
+         ...additional
+       ]
+       ```
+
+       * Focus on tasks that can be solved by writing a single Python function, a single JSON object, or a single regex
+       * Focus on tasks that do not require writing much code
+
+       Please generate 3 objects.
+       """
+
+    messages = []
+
+    add_user_message(messages, prompt)
+    add_assistant_message(messages, "```json")
+
+    text = chat(messages, stop_sequences=["```"])
+
+    return json.loads(text)
