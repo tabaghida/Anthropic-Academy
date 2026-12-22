@@ -1,5 +1,6 @@
 import json
 from anthropic.types import Message
+from anthropic.types.beta import BetaMessage
 from config import client, model
 from datetime import datetime, timedelta
 from anthropic.types import ToolParam
@@ -120,20 +121,84 @@ set_reminder_schema = {
         "required": ["content", "timestamp"],
     },
 }
+save_article_schema = ToolParam(
+    {
+        "name": "save_article",
+        "description": "Saves a scholarly journal article",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "abstract": {
+                    "type": "string",
+                    "description": "Abstract of the article. One short sentence max",
+                },
+                "meta": {
+                    "type": "object",
+                    "properties": {
+                        "word_count": {
+                            "type": "integer",
+                            "description": "Word count",
+                        },
+                        "review": {
+                            "type": "string",
+                            "description": "Eight sentence review of the paper",
+                        },
+                    },
+                    "required": ["word_count", "review"],
+                },
+            },
+            "required": ["abstract", "meta"],
+        },
+    }
+)
+save_short_article_schema = ToolParam(
+    {
+        "name": "save_article",
+        "description": "Saves a scholarly journal article",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "abstract": {
+                    "type": "string",
+                    "description": "Abstract of the article. One short sentence max",
+                },
+                "meta": {
+                    "type": "object",
+                    "properties": {
+                        "word_count": {
+                            "type": "integer",
+                            "description": "Word count",
+                        },
+                        "review": {
+                            "type": "string",
+                            "description": "Review of paper. One short sentence max",
+                        },
+                    },
+                    "required": ["word_count", "review"],
+                },
+            },
+            "required": ["abstract", "meta"],
+        },
+    }
+)
+
+
+def save_article(**kwargs):
+    return "Article saved!"
 #endregion Tools
 
 #region Helper functions
 def add_user_message(messages, message):
     user_message = {
         "role": "user", 
-        "content": message.content if isinstance(message, Message) else message
+        "content": message.content if isinstance(message, (Message, BetaMessage)) else message
         }
     messages.append(user_message)
 
 def add_assistant_message(messages, message):
     assistant_message = {
         "role": "assistant", 
-        "content": message.content if isinstance(message, Message) else message
+        "content": message.content if isinstance(message, (Message, BetaMessage)) else message
         }
     messages.append(assistant_message)
 
@@ -151,6 +216,30 @@ def chat(messages, system=None, stop_sequences=None, tools=None):
         pararms["tools"] = tools
     message = client.messages.create(**pararms)
     return message
+
+def chat_stream(
+    messages,
+    system=None,
+    stop_sequences=None,
+    tools=None,
+    tool_choice=None,
+    betas=[]):
+    params = {
+        "model": model,
+        "max_tokens": 1000,
+        "messages": messages,
+    }
+    if system:
+        params["system"] = system
+    if stop_sequences:
+        params["stop_sequences"] = stop_sequences
+    if tools:
+        params["tools"] = tools
+    if tool_choice:
+        params["tool_choice"] = tool_choice
+    if betas:
+        params["betas"] = betas
+    return client.beta.messages.stream(**params)
 
 def text_from_message(message):
     return "\n".join([block.text for block in message.content if block.type == "text"])
@@ -216,6 +305,40 @@ def run_conversation(messages):
         tool_results = run_tools(response)
         add_user_message(messages, tool_results)
 
+def run_conversation_stream(messages, tools=[], tool_choice=None, fine_grained=False):
+    while True:
+        with chat_stream(
+            messages,
+            tools=tools,
+            betas=["fine-grained-tool-streaming-2025-05-14"] if fine_grained else [],
+            tool_choice=tool_choice,
+        ) as stream:
+            for chunk in stream:
+                if chunk.type == "text":
+                    print(chunk.text, end="")
+
+                if chunk.type == "content_block_start":
+                    if chunk.content_block.type == "tool_use":
+                        print(f'\n>>> Tool Call: "{chunk.content_block.name}"')
+
+                if chunk.type == "input_json" and chunk.partial_json:
+                    print(chunk.partial_json, end="")
+
+                if chunk.type == "content_block_stop":
+                    print("\n")
+
+            response = stream.get_final_message()
+            add_assistant_message(messages, response)
+            
+            if(response.stop_reason != "tool_use"):
+                break
+            tool_results = run_tools(response)
+            add_user_message(messages,tool_results)
+            if tool_choice:
+                break
+
+    return messages
+
 def run_tool(tool_name, tool_input):
     if tool_name == "get_current_datetime":
         return get_current_datetime(**tool_input)
@@ -223,7 +346,8 @@ def run_tool(tool_name, tool_input):
         return add_duration_to_datetime(**tool_input)    
     elif tool_name == "set_reminder":
         return set_reminder(**tool_input)   
-    
+    elif tool_name == "save_article":
+        return save_article(**tool_input)
 
 def run_tools(message):
     tool_requests = [
