@@ -35,7 +35,36 @@ class VectorIndex:
 
         vector = self._embedding_fn(content)
         self.add_vector(vector=vector, document=document)
+    def add_documents(self, documents: List[Dict[str, Any]]):
+        if not self._embedding_fn:
+            raise ValueError(
+                "Embedding function not provided during initialization."
+            )
 
+        if not isinstance(documents, list):
+            raise TypeError("Documents must be a list of dictionaries.")
+
+        if not documents:
+            return
+
+        contents = []
+        for i, doc in enumerate(documents):
+            if not isinstance(doc, dict):
+                raise TypeError(f"Document at index {i} must be a dictionary.")
+            if "content" not in doc:
+                raise ValueError(
+                    f"Document at index {i} must contain a 'content' key."
+                )
+            if not isinstance(doc["content"], str):
+                raise TypeError(
+                    f"Document 'content' at index {i} must be a string."
+                )
+            contents.append(doc["content"])
+
+        vectors = self._embedding_fn(contents)
+
+        for vector, document in zip(vectors, documents):
+            self.add_vector(vector=vector, document=document)
     def search(
         self, query: Any, k: int = 1
     ) -> List[Tuple[Dict[str, Any], float]]:

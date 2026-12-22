@@ -75,6 +75,31 @@ class BM25Index:
         self.documents.append(document)
         self._corpus_tokens.append(doc_tokens)
         self._update_stats_add(doc_tokens)
+    def add_documents(self, documents: List[Dict[str, Any]]):
+        if not isinstance(documents, list):
+            raise TypeError("Documents must be a list of dictionaries.")
+
+        if not documents:
+            return
+
+        for i, doc in enumerate(documents):
+            if not isinstance(doc, dict):
+                raise TypeError(f"Document at index {i} must be a dictionary.")
+            if "content" not in doc:
+                raise ValueError(
+                    f"Document at index {i} must contain a 'content' key."
+                )
+            if not isinstance(doc["content"], str):
+                raise TypeError(
+                    f"Document 'content' at index {i} must be a string."
+                )
+
+            content = doc["content"]
+            doc_tokens = self._tokenizer(content)
+
+            self.documents.append(doc)
+            self._corpus_tokens.append(doc_tokens)
+            self._update_stats_add(doc_tokens)
 
     def _compute_bm25_score(
         self, query_tokens: List[str], doc_index: int
