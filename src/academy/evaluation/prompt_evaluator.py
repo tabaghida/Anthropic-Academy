@@ -1,7 +1,7 @@
 import re
 import json
 from textwrap import dedent
-from academy.chat import add_assistant_message, add_user_message, chat
+from academy.chat import add_assistant_message, add_user_message, chat, text_from_message
 from statistics import mean
 import concurrent.futures
 from academy.evaluation.report_builder import generate_prompt_evaluation_report
@@ -81,11 +81,11 @@ class PromptEvaluator:
         messages = []
         add_user_message(messages, rendered_prompt)
         add_assistant_message(messages, "```json")
-        text = chat(
+        text = text_from_message(chat(
             messages,
             stop_sequences=["```"],
             system=system_prompt,
-        )
+        ))
 
         return json.loads(text)
 
@@ -181,11 +181,11 @@ class PromptEvaluator:
         messages = []
         add_user_message(messages, rendered_prompt)
         add_assistant_message(messages, "```json")
-        text = chat(
+        text = text_from_message(chat(
             messages,
             stop_sequences=["```"],
             system=system_prompt,
-        )
+        ))
 
         test_case = json.loads(text)
         test_case["task_description"] = task_description
@@ -333,10 +333,10 @@ class PromptEvaluator:
         messages = []
         add_user_message(messages, eval_prompt)
         add_assistant_message(messages, "```json")
-        eval_text = chat(
+        eval_text = text_from_message(chat(
             messages,
             stop_sequences=["```"],
-        )
+        ))
         return json.loads(eval_text)
 
     def run_test_case(self, test_case, run_prompt_function, extra_criteria=None):

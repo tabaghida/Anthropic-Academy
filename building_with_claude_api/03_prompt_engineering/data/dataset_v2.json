@@ -1,50 +1,49 @@
 [
   {
     "prompt_inputs": {
-      "height": "178 cm",
-      "weight": "82 kg",
-      "goal": "Maximize strength and muscle gain with macro-cycling around weightlifting workout",
-      "restrictions": "None"
+      "height": "180 cm",
+      "weight": "90 kg",
+      "goal": "muscle recovery and performance optimization for weightlifting",
+      "restrictions": "none"
     },
     "solution_criteria": [
-      "Meal plan covers all 3 meals with specific timing around workout window",
-      "Protein-focused macros with elevated intake pre and post-workout",
-      "Includes estimated macro targets (protein, carbs, fats) aligned with strength athlete needs",
-      "Realistic, compact format suitable for 1 day reference"
+      "Includes 4+ meals with high protein distribution (minimum 30g protein per meal)",
+      "Total daily calories support muscle recovery for 90kg strength athlete",
+      "Meal plan is compact and concise (suitable for 1-day format)"
     ],
     "task_description": "Write a compact, concise 1 day meal plan for a single athlete",
-    "scenario": "Testing with a strength/power athlete (weightlifter) needing protein-focused meals and macro-cycling around workout windows, including recovery nutrition"
+    "scenario": "Testing with a strength/power athlete (weightlifter) needing high protein distribution and caloric density for muscle recovery and performance"
   },
   {
     "prompt_inputs": {
-      "height": "178 cm",
-      "weight": "72 kg",
-      "goal": "Marathon training with carbohydrate loading and high caloric intake for endurance performance",
+      "height": "183 cm",
+      "weight": "78 kg",
+      "goal": "Optimize performance for a soccer match with two training sessions",
       "restrictions": "Vegetarian, no nuts"
     },
     "solution_criteria": [
-      "Plan includes 4-5 meals/snacks distributed throughout the day with timing aligned to training sessions",
-      "Total daily calories and carbohydrate content appropriate for a 72kg endurance athlete in training",
-      "All meals respect vegetarian diet and nut-free restrictions",
-      "Meal plan is presented in compact, easy-to-read format suitable for a single day"
+      "Meal plan covers full 24-hour period with appropriate timing around training sessions and match",
+      "Includes balanced macronutrients with emphasis on carbohydrates for energy and protein for recovery",
+      "Contains hydration recommendations throughout the day",
+      "All meals and snacks comply with vegetarian diet and nut-free restrictions"
     ],
     "task_description": "Write a compact, concise 1 day meal plan for a single athlete",
-    "scenario": "Testing with a high-endurance athlete (marathon runner) requiring high caloric intake and carbohydrate loading, with specific timing around training sessions"
+    "scenario": "Testing with a sport-specific athlete (soccer player) requiring balanced macronutrients with emphasis on hydration, quick energy sources, and timing around multiple training sessions or matches"
   },
   {
     "prompt_inputs": {
       "height": "178 cm",
       "weight": "72 kg",
-      "goal": "Recovery and muscle maintenance for competitive swimming with early morning training (5:30-7:00 AM) and work commitments",
-      "restrictions": "Vegetarian, nut allergies, requires portable/quick meals between training and work"
+      "goal": "Marathon training with a 20km long run scheduled for afternoon",
+      "restrictions": "Vegetarian, no nuts"
     },
     "solution_criteria": [
-      "Meal plan is exactly 1 day with 4-5 meals that fit the athlete's tight morning schedule and work day",
-      "All meals are portable or quick-to-prepare and comply with vegetarian diet and nut allergy restriction",
-      "Includes adequate hydration strategy appropriate for a swimmer",
-      "Meals provide sufficient calories and protein for recovery post-training and muscle maintenance"
+      "Meal plan is formatted as a single day with clear meal timing",
+      "Includes high carbohydrate content appropriate for endurance athlete (55-65% of calories)",
+      "Contains pre-run fueling (2-3 hours before afternoon run) and post-run recovery meal",
+      "All meals comply with vegetarian and nut-free restrictions"
     ],
     "task_description": "Write a compact, concise 1 day meal plan for a single athlete",
-    "scenario": "Testing with a sport-specific constraint scenario (e.g., swimmer with limited time between early morning training and work, requiring portable/quick meal options with hydration focus)"
+    "scenario": "Testing with an endurance athlete (marathon runner) requiring high carbohydrate intake and specific timing around long training sessions"
   }
 ]

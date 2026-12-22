@@ -205,6 +205,8 @@ def run_tool(tool_name, tool_input):
         return set_reminder(**tool_input)   
     elif tool_name == "save_article":
         return save_article(**tool_input)
+    else:
+        raise ValueError(f"Unknown tool: {tool_name}")
 
 def run_tools(message):
     tool_requests = [
