@@ -221,3 +221,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- Project-specific ---
+# macOS Finder metadata
+.DS_Store
+# PyCharm project settings (machine-specific)
+.idea/
+# Backups written by TextEditorTool
+.backups/
+# Prompt evaluation reports, regenerated on every run
+output.json
+output.html

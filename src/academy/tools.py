@@ -1,12 +1,11 @@
+"""Tools Claude can call: Python implementations, their JSON schemas, and the dispatcher."""
+
 import json
-from anthropic.types import Message
-from anthropic.types.beta import BetaMessage
-from config import client, model
 from datetime import datetime, timedelta
+
 from anthropic.types import ToolParam
 
 
-#region Tools
 def get_current_datetime(date_format="%Y-%m-%d %H:%M:%S"):
     if not date_format:
         raise ValueError("date_format cannot be empty")
@@ -195,159 +194,7 @@ web_search_schema = {
 
 def save_article(**kwargs):
     return "Article saved!"
-#endregion Tools
 
-#region Helper functions
-def add_user_message(messages, message):
-    user_message = {
-        "role": "user", 
-        "content": message.content if isinstance(message, (Message, BetaMessage)) else message
-        }
-    messages.append(user_message)
-
-def add_assistant_message(messages, message):
-    assistant_message = {
-        "role": "assistant", 
-        "content": message.content if isinstance(message, (Message, BetaMessage)) else message
-        }
-    messages.append(assistant_message)
-
-def chat(messages, system=None, stop_sequences=None, tools=None):
-    pararms = {
-        "model": model,
-        "max_tokens": 1000,
-        "messages": messages,
-    }
-    if system:
-        pararms["system"] = system
-    if stop_sequences:
-        pararms["stop_sequences"] = stop_sequences
-    if tools:
-        pararms["tools"] = tools
-    message = client.messages.create(**pararms)
-    return message
-
-def chat_stream(
-    messages,
-    system=None,
-    stop_sequences=None,
-    tools=None,
-    tool_choice=None,
-    betas=[]):
-    params = {
-        "model": model,
-        "max_tokens": 1000,
-        "messages": messages,
-    }
-    if system:
-        params["system"] = system
-    if stop_sequences:
-        params["stop_sequences"] = stop_sequences
-    if tools:
-        params["tools"] = tools
-    if tool_choice:
-        params["tool_choice"] = tool_choice
-    if betas:
-        params["betas"] = betas
-    return client.beta.messages.stream(**params)
-
-def text_from_message(message):
-    return "\n".join([block.text for block in message.content if block.type == "text"])
-
-def  stream_chat(messages, system=None):
-    pararms = {
-        "model": model,
-        "max_tokens": 1000,
-        "messages": messages,
-    }
-    if system:
-        pararms["system"] = system
-    with client.messages.stream(**pararms) as stream:
-        char_count = 0
-        for text in stream.text_stream:
-            print(text, end="")
-            char_count += len(text)
-            if char_count >= 50:
-                print()
-                char_count = 0
-        print()
-        print("done!")
-
-def generate_dataset():
-    prompt = """
-       Generate an evaluation dataset for a prompt evaluation. The dataset will be used to evaluate prompts that generate Python, JSON, or Regex specifically for AWS-related tasks. Generate an array of JSON objects, each representing task that requires Python, JSON, or a Regex to complete.
-
-       Example output:
-       ```json
-       [
-         {
-           "task": "Description of task",
-           "format": "json" or "python", or "regex"
-         },
-         ...additional
-       ]
-       ```
-
-       * Focus on tasks that can be solved by writing a single Python function, a single JSON object, or a single regex
-       * Focus on tasks that do not require writing much code
-
-       Please generate 3 objects.
-       """
-
-    messages = []
-
-    add_user_message(messages, prompt)
-    add_assistant_message(messages, "```json")
-
-    response = chat(messages, stop_sequences=["```"])
-
-    return json.loads(text_from_message(response))
-
-def run_conversation(messages): 
-    while True:
-        response = chat(messages, tools=[get_current_datetime_schema, add_duration_to_datetime_schema, set_reminder_schema])
-        add_assistant_message(messages, response)
-        print(text_from_message(response))
-        
-        if(response.stop_reason != "tool_use"):
-            break
-        
-        tool_results = run_tools(response)
-        add_user_message(messages, tool_results)
-
-def run_conversation_stream(messages, tools=[], tool_choice=None, fine_grained=False):
-    while True:
-        with chat_stream(
-            messages,
-            tools=tools,
-            betas=["fine-grained-tool-streaming-2025-05-14"] if fine_grained else [],
-            tool_choice=tool_choice,
-        ) as stream:
-            for chunk in stream:
-                if chunk.type == "text":
-                    print(chunk.text, end="")
-
-                if chunk.type == "content_block_start":
-                    if chunk.content_block.type == "tool_use":
-                        print(f'\n>>> Tool Call: "{chunk.content_block.name}"')
-
-                if chunk.type == "input_json" and chunk.partial_json:
-                    print(chunk.partial_json, end="")
-
-                if chunk.type == "content_block_stop":
-                    print("\n")
-
-            response = stream.get_final_message()
-            add_assistant_message(messages, response)
-            
-            if(response.stop_reason != "tool_use"):
-                break
-            tool_results = run_tools(response)
-            add_user_message(messages,tool_results)
-            if tool_choice:
-                break
-
-    return messages
 
 def run_tool(tool_name, tool_input):
     if tool_name == "get_current_datetime":
@@ -385,4 +232,3 @@ def run_tools(message):
         tool_result_blocks.append(tool_result_block)
 
     return tool_result_blocks
-#endregion Helper functions

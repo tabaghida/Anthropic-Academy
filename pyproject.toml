@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "academy"
+version = "0.1.0"
+description = "Shared code for my Anthropic Academy course exercises"
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=2.22",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ipykernel",
+    "pytest",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,10 +1,10 @@
 import re
 import json
 from textwrap import dedent
-from helpers import add_user_message, add_assistant_message, chat
+from academy.chat import add_assistant_message, add_user_message, chat
 from statistics import mean
 import concurrent.futures
-from report_builder import generate_prompt_evaluation_report
+from academy.evaluation.report_builder import generate_prompt_evaluation_report
 # PromptEvaluator Implementation
 class PromptEvaluator:
     def __init__(self, max_concurrent_tasks=3):

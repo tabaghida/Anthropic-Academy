@@ -1,0 +1,43 @@
+# Anthropic Academy
+
+My exercises from the Anthropic Academy courses.
+
+## Layout
+
+```
+src/academy/                 Shared code, installed as the `academy` package
+  config.py                  API client and model name
+  chat.py                    Message helpers and Messages API calls
+  tools.py                   Tool functions, their schemas, run_tool / run_tools
+  conversation.py            Tool-use loops (run_conversation, run_conversation_stream)
+  text_editor_tool.py        Local implementation of the text editor tool
+  evaluation/                PromptEvaluator and its HTML report builder
+
+building_with_claude_api/    "Building with the Claude API" course, one folder per topic
+  01_api_basics/             First requests, system prompts, streaming, structured data
+  02_prompt_evaluation/      Dataset generation and a hand-built eval
+  03_prompt_engineering/     Evaluating a prompt with PromptEvaluator
+  04_tool_use/               Custom tools, tool streaming, text editor, web search
+                             main.py is the file Claude edits in text_editor_tool.ipynb
+```
+
+## Setup
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+export ANTHROPIC_API_KEY=...
+```
+
+`pip install -e .` installs `src/academy` in editable mode, so every script and notebook
+can `from academy.chat import chat` whatever folder it runs from, and your edits apply at once.
+
+## Running
+
+```bash
+python building_with_claude_api/01_api_basics/system_prompts.py
+pytest
+```
+
+Notebooks read and write files relative to their own folder (e.g. `data/dataset_v2.json`).

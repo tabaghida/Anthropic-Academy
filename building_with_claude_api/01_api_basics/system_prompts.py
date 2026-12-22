@@ -1,5 +1,4 @@
-from config import *
-from helpers import *
+from academy.chat import add_user_message, chat
 
 def main():
     messages = []

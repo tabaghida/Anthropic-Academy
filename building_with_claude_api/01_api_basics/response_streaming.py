@@ -1,4 +1,4 @@
-from helpers import add_user_message, stream_chat
+from academy.chat import add_user_message, stream_chat
 
 def main():
     messsages = []

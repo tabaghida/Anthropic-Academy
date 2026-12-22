@@ -1,4 +1,4 @@
-from helpers import add_user_message, add_assistant_message, chat
+from academy.chat import add_user_message, add_assistant_message, chat
 
 
 def calculate_pi():

@@ -1,6 +1,6 @@
 # Report Builder
 from statistics import mean
-from statistics import mean
+
 def generate_prompt_evaluation_report(evaluation_results):
     total_tests = len(evaluation_results)
     scores = [result["score"] for result in evaluation_results]

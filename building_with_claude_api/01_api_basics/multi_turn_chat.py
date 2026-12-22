@@ -1,4 +1,8 @@
-from helpers import add_user_message, add_assistant_message, chat
+"""A two-turn conversation: Claude keeps no memory, so we resend the whole history each time."""
+
+from academy.chat import add_assistant_message, add_user_message, chat
+
+
 def main():
     messages = []
 

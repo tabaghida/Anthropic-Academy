@@ -5,7 +5,7 @@ from unittest.mock import MagicMock, patch
 
 # main.py imports the chat helpers at module level. Stub them during the import
 # so these tests need no API client, credentials or network access.
-with patch.dict(sys.modules, {"helpers": MagicMock()}):
+with patch.dict(sys.modules, {"academy.chat": MagicMock()}):
     from main import calculate_pi
 
 

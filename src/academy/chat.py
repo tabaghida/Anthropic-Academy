@@ -1,0 +1,82 @@
+"""Building message lists and calling the Messages API."""
+
+from anthropic.types import Message
+from anthropic.types.beta import BetaMessage
+
+from academy.config import client, model
+
+
+def add_user_message(messages, message):
+    user_message = {
+        "role": "user", 
+        "content": message.content if isinstance(message, (Message, BetaMessage)) else message
+        }
+    messages.append(user_message)
+
+def add_assistant_message(messages, message):
+    assistant_message = {
+        "role": "assistant", 
+        "content": message.content if isinstance(message, (Message, BetaMessage)) else message
+        }
+    messages.append(assistant_message)
+
+def chat(messages, system=None, stop_sequences=None, tools=None):
+    pararms = {
+        "model": model,
+        "max_tokens": 1000,
+        "messages": messages,
+    }
+    if system:
+        pararms["system"] = system
+    if stop_sequences:
+        pararms["stop_sequences"] = stop_sequences
+    if tools:
+        pararms["tools"] = tools
+    message = client.messages.create(**pararms)
+    return message
+
+def chat_stream(
+    messages,
+    system=None,
+    stop_sequences=None,
+    tools=None,
+    tool_choice=None,
+    betas=[]):
+    params = {
+        "model": model,
+        "max_tokens": 1000,
+        "messages": messages,
+    }
+    if system:
+        params["system"] = system
+    if stop_sequences:
+        params["stop_sequences"] = stop_sequences
+    if tools:
+        params["tools"] = tools
+    if tool_choice:
+        params["tool_choice"] = tool_choice
+    if betas:
+        params["betas"] = betas
+    return client.beta.messages.stream(**params)
+
+def text_from_message(message):
+    return "\n".join([block.text for block in message.content if block.type == "text"])
+
+def  stream_chat(messages, system=None):
+    pararms = {
+        "model": model,
+        "max_tokens": 1000,
+        "messages": messages,
+    }
+    if system:
+        pararms["system"] = system
+    with client.messages.stream(**pararms) as stream:
+        char_count = 0
+        for text in stream.text_stream:
+            print(text, end="")
+            char_count += len(text)
+            if char_count >= 50:
+                print()
+                char_count = 0
+        print()
+        print("done!")
