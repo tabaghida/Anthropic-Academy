@@ -2,6 +2,7 @@
 
 import json
 from datetime import datetime, timedelta
+import re
 
 from anthropic.types import ToolParam
 
@@ -234,3 +235,10 @@ def run_tools(message):
         tool_result_blocks.append(tool_result_block)
 
     return tool_result_blocks
+# Chunk by section - Example of Structured-Based Chunking
+# Divides text based on the document's natural structure - headers, paragraphs, and sections
+# Requires well-formatted documents like Markdown files
+def chunk_by_section(document_text):
+    pattern = r"\n(?=## )"
+    return re.split(pattern, document_text)
+
