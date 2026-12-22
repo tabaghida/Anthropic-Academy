@@ -181,6 +181,16 @@ save_short_article_schema = ToolParam(
         },
     }
 )
+# To use the web search tool a schema needs to be provided to Claude
+# The max_uses field limits how many searches Claude can perform - number of research times
+# Access to the web can be restricted by using the "allowed_domains" property
+
+web_search_schema = {
+    "type": "web_search_20260318",
+    "name": "web_search", 
+    "max_uses": 5,
+    "allowed_domains": ["nih.gov"]
+}
 
 
 def save_article(**kwargs):
