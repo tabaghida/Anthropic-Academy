@@ -31,12 +31,15 @@ def read_document(
 )
 def edit_document(
     doc_id: str = Field(description="Id of the document that will be edited"),
-    old_str: str = Field(description="The text to replace. Must match exacly, including whitespaces and punctuation"),
+    old_str: str = Field(description="The text to replace. Must match exactly, including whitespace and punctuation"),
     new_str: str = Field(description="The new text to be inserted instead of the old text")
 ):
     if doc_id not in docs:
-        raise ValueError(f"Doc with {doc_id} not found")
+        raise ValueError(f"Doc with id {doc_id} not found")
+    if old_str not in docs[doc_id]:
+        raise ValueError(f"Text '{old_str}' not found in doc {doc_id}")
     docs[doc_id] = docs[doc_id].replace(old_str, new_str)
+    return docs[doc_id]
     
 # TODO: Write a resource to return all doc id's
 @mcp.resource(
@@ -61,7 +64,7 @@ def fetch_doc(doc_id:str) -> str:
 # TODO: Write a prompt to rewrite a doc in markdown format
 
 @mcp.prompt(
-    name="fomat",
+    name="format",
     description="Rewrite the contents of the doc in markdown format"
 )
 def format_document(

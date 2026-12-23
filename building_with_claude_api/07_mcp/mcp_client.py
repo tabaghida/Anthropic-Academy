@@ -68,6 +68,7 @@ class MCPClient:
             if resource.mimeType == "application/json":
                 return json.loads(resource.text)
             return resource.text
+        return resource.blob
 
     async def cleanup(self):
         await self._exit_stack.aclose()
@@ -88,7 +89,7 @@ async def main():
         command="uv",
         args=["run", "mcp_server.py"],
     ) as _client:
-        result = await _client.list_tools();
+        result = await _client.list_tools()
         print(result)
 
 
