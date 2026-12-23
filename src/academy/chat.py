@@ -40,6 +40,7 @@ def chat_with_thinking(messages, system=None, stop_sequences=None, tools=None, t
         
     message = client.messages.create(**params)
     return message
+
 def chat(messages, system=None, stop_sequences=None, tools=None):
     params = {
         "model": model,
@@ -80,6 +81,39 @@ def chat_stream(
         params["betas"] = betas
     return client.beta.messages.stream(**params)
 
+def chat_with_caching(messages, system=None, stop_sequences=None, tools=None, thinking=False, thinking_budget=1024):
+    params = {
+        "model": model,
+        "max_tokens": 4000,
+        "messages": messages,
+    }
+    if system:
+        params["system"] = [
+            {
+                "type": "text",
+                "text": system, 
+                "cache_control": {"type": "ephemeral", "ttl": "1h"}
+            }
+        ]
+    if stop_sequences:
+        params["stop_sequences"] = stop_sequences
+    if tools:
+        tool_clone = tools.copy()
+        last_tool = tool_clone[-1].copy()
+        last_tool["cache_control"] = {
+            "type": "ephemeral",
+            "ttl": "1h"
+        }
+        tool_clone[-1] = last_tool
+        params["tools"] = tool_clone
+    if thinking:
+        params["thinking"] = {
+            "type": "enabled",
+            "budget_tokens": thinking_budget,
+        }
+        
+    message = client.messages.create(**params)
+    return message
 def text_from_message(message):
     return "\n".join([block.text for block in message.content if block.type == "text"])
 
