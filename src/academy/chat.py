@@ -20,19 +20,40 @@ def add_assistant_message(messages, message):
         }
     messages.append(assistant_message)
 
+def chat_with_thinking(messages, system=None, stop_sequences=None, tools=None, thinking=False, thinking_budget=1024):
+    params = {
+        "model": model,
+        "max_tokens": 4000,
+        "messages": messages,
+    }
+    if system:
+        params["system"] = system
+    if stop_sequences:
+        params["stop_sequences"] = stop_sequences
+    if tools:
+        params["tools"] = tools
+    if thinking:
+        params["thinking"] = {
+            "type": "enabled",
+            "budget_tokens": thinking_budget,
+        }
+        
+    message = client.messages.create(**params)
+    return message
 def chat(messages, system=None, stop_sequences=None, tools=None):
-    pararms = {
+    params = {
         "model": model,
         "max_tokens": 1000,
         "messages": messages,
     }
     if system:
-        pararms["system"] = system
+        params["system"] = system
     if stop_sequences:
-        pararms["stop_sequences"] = stop_sequences
+        params["stop_sequences"] = stop_sequences
     if tools:
-        pararms["tools"] = tools
-    message = client.messages.create(**pararms)
+        params["tools"] = tools
+
+    message = client.messages.create(**params)
     return message
 
 def chat_stream(
