@@ -28,6 +28,8 @@ building_with_claude_api/    "Building with the Claude API" course, one folder p
   06_features_of_claude/     Extended thinking, images, PDFs, citations, prompt caching,
                              Files API and code execution
                              (images/, earth.pdf and streaming.csv are the inputs)
+  07_mcp/                    MCP chat app (server + client); a separate project
+                             with its own pyproject.toml and .venv, see below
 ```
 
 ## Setup
@@ -41,6 +43,20 @@ export ANTHROPIC_API_KEY=...
 
 `pip install -e .` installs `src/academy` in editable mode, so every script and notebook
 can `from academy.chat import chat` whatever folder it runs from, and your edits apply at once.
+
+### MCP project (07_mcp)
+
+`07_mcp/` needs Python 3.10–3.13 and its own dependencies, so it has its own venv.
+Deactivate the root venv first, then:
+
+```bash
+cd building_with_claude_api/07_mcp
+uv venv --python 3.13
+source .venv/bin/activate
+uv pip install -e .
+echo 'ANTHROPIC_API_KEY=...' > .env
+uv run main.py
+```
 
 ## Running
 
