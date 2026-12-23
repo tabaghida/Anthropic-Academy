@@ -7,10 +7,13 @@ My exercises from the Anthropic Academy courses.
 ```
 src/academy/                 Shared code, installed as the `academy` package
   config.py                  API client and model name
-  chat.py                    Message helpers and Messages API calls
+  chat.py                    Message helpers and Messages API calls (incl. extended thinking)
   tools.py                   Tool functions, their schemas, run_tool / run_tools
   conversation.py            Tool-use loops (run_conversation, run_conversation_stream)
   text_editor_tool.py        Local implementation of the text editor tool
+  bm25_index.py              BM25 lexical search index
+  vectorIndex.py             In-memory vector index for embeddings
+  retriever.py               Hybrid retriever merging indexes with reciprocal rank fusion
   evaluation/                PromptEvaluator and its HTML report builder
 
 building_with_claude_api/    "Building with the Claude API" course, one folder per topic
@@ -19,6 +22,10 @@ building_with_claude_api/    "Building with the Claude API" course, one folder p
   03_prompt_engineering/     Evaluating a prompt with PromptEvaluator
   04_tool_use/               Custom tools, tool streaming, text editor, web search
                              main.py is the file Claude edits in text_editor_tool.ipynb
+  05_rag/                    Chunking, embeddings, vector DB, BM25 and hybrid retrieval
+                             over report.md
+  06_features_of_claude/     Extended thinking, image input and PDF input
+                             (images/ and earth.pdf are the inputs)
 ```
 
 ## Setup
