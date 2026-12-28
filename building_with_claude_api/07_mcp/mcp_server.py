@@ -41,7 +41,6 @@ def edit_document(
     docs[doc_id] = docs[doc_id].replace(old_str, new_str)
     return docs[doc_id]
     
-# TODO: Write a resource to return all doc id's
 @mcp.resource(
     "docs://documents",
     mime_type="application/json"
@@ -58,10 +57,6 @@ def fetch_doc(doc_id:str) -> str:
     if doc_id not in docs:
         raise ValueError(f"The document with id: {doc_id} not found")
     return docs[doc_id]
-
-
-
-# TODO: Write a prompt to rewrite a doc in markdown format
 
 @mcp.prompt(
     name="format",
@@ -85,8 +80,27 @@ Use the 'edit_document' tool to edit the document. After the document has been e
     return[
         base.UserMessage(prompt)
     ]
-# TODO: Write a prompt to summarize a doc
 
+@mcp.prompt(
+    name="summarize",
+    description="Summarize the content of a document"
+)
+def summarize_document(
+    doc_id = Field(description="Id of the document to summarize")
+)-> list[base.Message] : 
+    prompt = """
+Your goal is to summarize a document. 
+The id of the document you to summarize is :
+
+<document_id>
+{doc_id}
+</document_id>
+use the 'read_doc_content tool to read the document. Then respond with a summary of 1-3 sentences.
+Only include information that is in the document. Do not edit the document.
+"""
+    return [
+        base.Message(prompt)
+    ]
 
 if __name__ == "__main__":
     mcp.run(transport="stdio")
