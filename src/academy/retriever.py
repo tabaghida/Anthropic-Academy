@@ -14,10 +14,11 @@ class SearchIndex(Protocol):
 
 
 class Retriever:
-    def __init__(self, *indexes: SearchIndex):
+    def __init__(self, *indexes: SearchIndex, reranker_fn=None):
         if len(indexes) == 0:
             raise ValueError("At least one index must be provided")
         self._indexes = list(indexes)
+        self._reranker_fn = reranker_fn
 
     def add_document(self, document: Dict[str, Any]):
         for index in self._indexes:
@@ -66,4 +67,9 @@ class Retriever:
         ]
         filtered_docs.sort(key=lambda x: x[1], reverse=True)
 
-        return filtered_docs[:k]
+        if(self._reranker_fn is None) :
+            return filtered_docs[:k]
+        candidates = filtered_docs[: k * 2]
+        docs = [doc for doc, _ in candidates]
+        order = self._reranker_fn(query_text, docs, k)
+        return [candidates[i] for i in order[:k]]

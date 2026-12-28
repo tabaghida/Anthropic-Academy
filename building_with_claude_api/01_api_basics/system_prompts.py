@@ -1,11 +1,11 @@
-from academy.chat import add_user_message, chat
+from academy.chat import add_user_message, chat, text_from_message
 
 def main():
     messages = []
     add_user_message(messages, "How do I solve 5x + 2 = 3 for x?")
     #without propmt
     answer = chat(messages)
-    print(answer)
+    print(text_from_message(answer))
 
     print("-------------------------------------------------------------------------------")
     #with prompt
@@ -16,7 +16,7 @@ def main():
     Guide them to a solution step by step.
     """
     answer = chat(messages, system)
-    print(answer)
+    print(text_from_message(answer))
 
 if __name__ == "__main__":
     main()
