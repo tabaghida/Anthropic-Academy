@@ -105,14 +105,14 @@ def chat_with_caching(messages, system=None, stop_sequences=None, tools=None, th
     message = client.messages.create(**params)
     return message
 
-def ask(question: str) -> str : 
+def ask(question: str, system=None) -> str : 
     if not question:
         raise ValueError("Ask something!")
     
     messages = []
     add_user_message(messages, question)
     
-    answer = chat(messages)
+    answer = chat(messages, system=system)
     
     return text_from_message(answer)
 

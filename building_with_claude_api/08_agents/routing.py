@@ -19,10 +19,12 @@ def main():
     
    
     with ThreadPoolExecutor(max_workers=len(QUESTIONS)) as executor:
-        result = executor.map(classify_the_question, QUESTIONS)   
+        result = executor.map(answer_the_question, QUESTIONS)   
         answers = dict(zip(QUESTIONS, result))
     
-    print(answers)     
+    for question, answer in answers.items():
+        print(f"--- {question} ---\n{answer}\n")    
+    
     print(f"took: {time.perf_counter() - start}")
     
 def classify_the_question(question) :
@@ -41,7 +43,10 @@ Reply with only the category name, nothing else.
     if not answer in ROUTES :
         raise ValueError(f"the category {answer} is not valid")
     return answer
-
+def answer_the_question(question):
+    category = classify_the_question(question)
+    instruction = ROUTES[category]
+    return ask(question, instruction)
 if __name__ == "__main__":
     main()
     
