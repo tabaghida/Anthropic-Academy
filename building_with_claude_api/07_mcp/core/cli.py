@@ -206,5 +206,7 @@ class CliApp:
                 response = await self.agent.run(user_input)
                 print(f"\nResponse:\n{response}")
 
-            except KeyboardInterrupt:
+            except (KeyboardInterrupt, EOFError):
                 break
+            except Exception as e:
+                print(f"\nError: {e}")

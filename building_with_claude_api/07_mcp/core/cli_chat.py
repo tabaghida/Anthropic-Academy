@@ -55,10 +55,13 @@ class CliChat(Chat):
         words = query.split()
         command = words[0].replace("/", "")
 
+        if len(words) < 2:
+            raise ValueError(f"Usage: /{command} <document id>")
+        
         messages = await self.doc_client.get_prompt(
             command, {"doc_id": words[1]}
         )
-
+        
         self.messages += convert_prompt_messages_to_message_params(messages)
         return True
 

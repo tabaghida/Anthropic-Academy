@@ -86,20 +86,20 @@ Use the 'edit_document' tool to edit the document. After the document has been e
     description="Summarize the content of a document"
 )
 def summarize_document(
-    doc_id = Field(description="Id of the document to summarize")
+    doc_id: str = Field(description="Id of the document to summarize")
 )-> list[base.Message] : 
-    prompt = """
+    prompt = f"""
 Your goal is to summarize a document. 
 The id of the document you to summarize is :
 
 <document_id>
 {doc_id}
 </document_id>
-use the 'read_doc_content tool to read the document. Then respond with a summary of 1-3 sentences.
+use the 'read_doc_contents' tool to read the document. Then respond with a summary of 1-3 sentences.
 Only include information that is in the document. Do not edit the document.
 """
     return [
-        base.Message(prompt)
+        base.UserMessage(prompt)
     ]
 
 if __name__ == "__main__":
