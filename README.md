@@ -30,6 +30,8 @@ building_with_claude_api/    "Building with the Claude API" course, one folder p
                              (images/, earth.pdf and streaming.csv are the inputs)
   07_mcp/                    MCP chat app (server + client); a separate project
                              with its own pyproject.toml and .venv, see below
+  08_agents/                 Workflows (parallelization, chaining, routing) and a
+                             bike shop agent with its own tools
 ```
 
 ## Setup
