@@ -1,5 +1,7 @@
 """Agent loops: keep calling Claude and running tools until it stops asking for them."""
 
+from typing import Callable
+
 from academy.chat import add_assistant_message, add_user_message, chat, chat_stream, text_from_message
 from academy.tools import (
     add_duration_to_datetime_schema,
@@ -9,16 +11,22 @@ from academy.tools import (
 )
 
 
-def run_conversation(messages): 
+def run_conversation(messages: list,  system=None, tools: list | None = None, functions: dict | None = None):
+    if tools is None : 
+        tools=[get_current_datetime_schema, add_duration_to_datetime_schema, set_reminder_schema]
+            
     while True:
-        response = chat(messages, tools=[get_current_datetime_schema, add_duration_to_datetime_schema, set_reminder_schema])
+        response = chat(messages, system, tools=tools)
         add_assistant_message(messages, response)
         print(text_from_message(response))
+        for block in response.content:
+            if block.type == "tool_use":
+                print(f"TOOL: {block.name} {block.input}")
         
         if(response.stop_reason != "tool_use"):
             break
         
-        tool_results = run_tools(response)
+        tool_results = run_tools(response, functions)
         add_user_message(messages, tool_results)
 
 def run_conversation_stream(messages, tools=[], tool_choice=None, fine_grained=False):

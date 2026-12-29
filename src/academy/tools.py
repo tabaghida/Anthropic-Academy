@@ -78,7 +78,10 @@ def chunk_by_section(document_text):
     return re.split(pattern, document_text)
 
 
-def run_tool(tool_name, tool_input):
+def run_tool(tool_name, tool_input, functions=None):
+    if functions and tool_name in functions :
+        return functions[tool_name](**tool_input)
+        
     if tool_name == "get_current_datetime":
         return get_current_datetime(**tool_input)
     elif tool_name == "add_duration_to_datetime":
@@ -91,7 +94,7 @@ def run_tool(tool_name, tool_input):
         raise ValueError(f"Unknown tool: {tool_name}")
 
 
-def run_tools(message):
+def run_tools(message, functions=None):
     tool_requests = [
         block for block in message.content if block.type == "tool_use"
     ]
@@ -99,7 +102,7 @@ def run_tools(message):
 
     for tool_request in tool_requests:
         try:
-            tool_output = run_tool(tool_request.name, tool_request.input)
+            tool_output = run_tool(tool_request.name, tool_request.input, functions)
             tool_result_block = {
                 "type": "tool_result",
                 "tool_use_id": tool_request.id,
