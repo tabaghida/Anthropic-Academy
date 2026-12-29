@@ -46,7 +46,7 @@ Reply with only the category name, nothing else.
 def answer_the_question(question):
     category = classify_the_question(question)
     instruction = ROUTES[category]
-    return ask(question, instruction)
+    return  ask(question, instruction)
 if __name__ == "__main__":
     main()
     
