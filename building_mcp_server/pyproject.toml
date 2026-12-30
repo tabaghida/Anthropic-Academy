@@ -4,5 +4,7 @@ version = "0.1.0"
 requires-python = ">=3.13"
 dependencies = [
     "mcp[cli]>=2",
+    "psycopg[binary]>=3.3.11",
+    "python-dotenv>=1.2.5",
     "seqlog>=0.4.3",
 ]
