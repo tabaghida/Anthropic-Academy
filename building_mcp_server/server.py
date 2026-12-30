@@ -20,5 +20,27 @@ async def check_stock(part: str) -> int:
     if part not in STOCK:
         raise ToolError(f"We don't sell {part}. Available parts: {', '.join(STOCK)}")
     return STOCK[part]
+
+@mcp.tool(
+    annotations=ToolAnnotations(
+        read_only_hint=False,destructive_hint=True
+    )
+)
+async def sell_part(part: str, quantity: int) -> int:
+    """Sells a bike part and returns how many are left. Only use it when the customer has clearly asked to buy. This can't be undone."""
+    part = part.strip().lower()
+    if not quantity:
+        raise ToolError(f"Please provide how many pieces of {part} you wish to sell")
+    if quantity < 0 :
+        raise ToolError("The value needs to be a positive integer")
+        
+    stock_quantity = await check_stock(part)
+        
+    if(quantity > stock_quantity) :
+        raise ToolError(f"We unfortunately have not enough {part} to fullfill the order. Only {stock_quantity} left in stock")
+        
+    STOCK[part] = stock_quantity - quantity
+    return STOCK[part]
+
 if __name__ == "__main__" :
     mcp.run()
