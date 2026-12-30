@@ -49,14 +49,13 @@ async def sell_part(part: str, quantity: int) -> int:
     stock_quantity = await check_stock(part)
         
     if(quantity > stock_quantity) :
-        if quantity > stock_quantity:
-            logger.warning(
-                "Not enough stock: wanted {Quantity} x {Part}, {Left} left",
-                Quantity=quantity,
-                Part=part,
-                Left=stock_quantity,
-            )
-            raise ToolError(f"We unfortunately have not enough {part} to fullfill the order. Only {stock_quantity} left in stock")
+        logger.warning(
+            "Not enough stock: wanted {Quantity} x {Part}, {Left} left",
+            Quantity=quantity,
+            Part=part,
+            Left=stock_quantity,
+        )
+        raise ToolError(f"We unfortunately have not enough {part} to fullfill the order. Only {stock_quantity} left in stock")
         
     STOCK[part] = stock_quantity - quantity
     logger.info(
