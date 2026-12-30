@@ -13,10 +13,8 @@ mcp = MCPServer("bike-shop")
     ),
 )
 async def check_stock(part: str) -> int: 
-    
-    part = part.strip().lower()
-    
     """Returns how many of a bike part are in stock. Use it before selling a part or answering questions about availability."""
+    part = part.strip().lower()
     if not part:
         raise ToolError("Please provide the part you would like to check the availablity")
     if part not in STOCK:
